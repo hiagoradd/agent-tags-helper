@@ -1,0 +1,103 @@
+{
+  "name": "agent-tags",
+  "displayName": "Agent Tags",
+  "description": "Insert paired XML-style tags into a CLI prompt (e.g. Claude Code) running in the integrated terminal, with the cursor placed between them.",
+  "version": "0.1.0",
+  "publisher": "local",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "commands": [
+      {
+        "command": "agentTags.pick",
+        "title": "Insert Tag…",
+        "category": "Agent Tags"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "agentTags.pick",
+        "key": "ctrl+alt+,",
+        "mac": "cmd+alt+,",
+        "when": "terminalFocus"
+      }
+    ],
+    "configuration": {
+      "title": "Agent Tags",
+      "properties": {
+        "agentTags.presets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "context",
+            "instructions",
+            "requirements",
+            "user_information",
+            "expected_behavior",
+            "actual_behavior",
+            "constraints",
+            "examples",
+            "slack_conversation"
+          ],
+          "description": "Tag names always offered in the picker. Invalid names are ignored."
+        },
+        "agentTags.maxRecentTags": {
+          "type": "number",
+          "default": 10,
+          "minimum": 0,
+          "maximum": 50,
+          "description": "How many recently inserted tags to remember. 0 disables history."
+        },
+        "agentTags.insertionMethod": {
+          "type": "string",
+          "enum": [
+            "sendText",
+            "sendSequence"
+          ],
+          "enumDescriptions": [
+            "terminal.sendText(text, false) on the terminal captured before the picker opened.",
+            "workbench.action.terminal.sendSequence on the active terminal (aborts if it is not the captured one)."
+          ],
+          "default": "sendText",
+          "description": "How the tag pair and cursor movement are sent to the terminal. Switch to compare behavior."
+        },
+        "agentTags.cursorKeys": {
+          "type": "string",
+          "enum": [
+            "csi",
+            "ss3"
+          ],
+          "enumDescriptions": [
+            "Normal mode left arrow: ESC [ D",
+            "Application cursor mode left arrow: ESC O D"
+          ],
+          "default": "csi",
+          "description": "Escape sequence used to move the cursor left after inserting the pair."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "watch": "tsc -watch -p .",
+    "test": "npm run compile && node --test out/test/*.test.js",
+    "package": "npm run compile && vsce package --allow-missing-repository --skip-license -o agent-tags.vsix",
+    "install-ext": "npm run package && \"${VSCODE_CLI:-/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code}\" --install-extension agent-tags.vsix --force"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "1.90.0",
+    "@vscode/vsce": "^4.1.1",
+    "typescript": "^5.8.0"
+  }
+}
